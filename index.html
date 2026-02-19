@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Jarvis AI</title>
+<style>
+body{
+background:#0a0a0a;
+color:#00ffe1;
+font-family:consolas;
+text-align:center;
+padding:20px;
+}
+button{
+padding:15px 30px;
+font-size:18px;
+background:#00ffe1;
+border:none;
+border-radius:10px;
+cursor:pointer;
+margin:10px;
+}
+#log{
+margin-top:20px;
+background:#111;
+padding:15px;
+height:300px;
+overflow:auto;
+border-radius:10px;
+text-align:left;
+}
+</style>
+</head>
+<body>
+
+<h1>🤖 JARVIS AI</h1>
+<button onclick="startListening()">🎤 Speak</button>
+
+<div id="log"></div>
+
+<script>
+const log = document.getElementById("log")
+
+function print(text){
+log.innerHTML += text + "<br>"
+log.scrollTop = log.scrollHeight
+}
+
+function speak(text){
+print("<b>Jarvis:</b> " + text)
+let speech = new SpeechSynthesisUtterance(text)
+speech.lang="en-US"
+speechSynthesis.speak(speech)
+}
+
+function startListening(){
+const rec = new(window.SpeechRecognition || window.webkitSpeechRecognition)()
+rec.lang="en-US"
+rec.start()
+
+rec.onresult = e=>{
+let cmd = e.results[0][0].transcript.toLowerCase()
+print("<b>You:</b> "+cmd)
+handle(cmd)
+}
+}
+
+let notes=[]
+
+function handle(cmd){
+
+// time
+if(cmd.includes("time"))
+speak("Time is " + new Date().toLocaleTimeString())
+
+// date
+else if(cmd.includes("date"))
+speak("Today is " + new Date().toDateString())
+
+// open sites
+else if(cmd.includes("youtube"))
+openSite("https://youtube.com")
+
+else if(cmd.includes("google"))
+openSite("https://google.com")
+
+else if(cmd.includes("instagram"))
+openSite("https://instagram.com")
+
+// joke
+else if(cmd.includes("joke")){
+let j=[
+"Programmers hate nature because of bugs",
+"Why computer cold? It left windows open",
+"Keyboard sad because no space"
+]
+speak(j[Math.floor(Math.random()*j.length)])
+}
+
+// fact
+else if(cmd.includes("fact")){
+let f=[
+"Octopus has three hearts",
+"Honey never spoils",
+"Sharks older than trees",
+"Brain stores huge data"
+]
+speak(f[Math.floor(Math.random()*f.length)])
+}
+
+// calculator
+else if(cmd.startsWith("calculate")){
+try{
+let exp=cmd.replace("calculate","")
+let ans=eval(exp)
+speak("Answer is "+ans)
+}catch{
+speak("Calculation error")
+}
+}
+
+// note save
+else if(cmd.startsWith("note")){
+let t=cmd.replace("note","")
+notes.push(t)
+speak("Note saved")
+}
+
+// show notes
+else if(cmd.includes("notes")){
+if(notes.length==0)
+speak("No notes saved")
+else{
+speak("Your notes are")
+notes.forEach(n=>print("• "+n))
+}
+}
+
+// game
+else if(cmd.includes("game")){
+let n=Math.floor(Math.random()*5)+1
+let g=prompt("Guess number 1-5")
+if(g==n) speak("Correct guess")
+else speak("Wrong. Number was "+n)
+}
+
+// intro
+else if(cmd.includes("who are you"))
+speak("I am Jarvis, your AI assistant")
+
+// exit
+else if(cmd.includes("stop"))
+speak("Okay stopping")
+
+// default AI reply
+else{
+let r=[
+"Interesting",
+"I understand",
+"Tell me more",
+"Okay",
+"Hmm"
+]
+speak(r[Math.floor(Math.random()*r.length)])
+}
+}
+
+function openSite(url){
+speak("Opening")
+window.open(url)
+}
+
+speak("Hello. I am Jarvis. Click speak button.")
+</script>
+</body>
+</html>
